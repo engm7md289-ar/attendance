@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>تحضير العمال</title>
+<meta name="theme-color" content="#0f3d5c">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="تحضير العمال">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js" defer></script>
+<style>
+:root{--navy:#0f3d5c;--navy2:#16557f;--teal:#0e9f8e;--bg:#f2f5f8;--card:#fff;--line:#e2e8f0;--muted:#64748b;--txt:#0f172a;--red:#dc2626;--green:#16a34a}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--txt);font-family:Tajawal,system-ui,sans-serif;font-size:15px}
+button,input,select{font-family:inherit;font-size:inherit}
+.hidden{display:none!important}
+/* header */
+header{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;padding:12px 16px calc(0px);position:sticky;top:0;z-index:20;box-shadow:0 2px 8px #0002}
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:env(safe-area-inset-top)}
+.brand{font-weight:800;font-size:18px;display:flex;align-items:center;gap:8px}
+.brand img{width:30px;height:30px;border-radius:8px}
+.who{font-size:13px;opacity:.9;display:flex;gap:6px;align-items:center}
+.hbtn{background:#ffffff22;border:0;color:#fff;border-radius:8px;padding:6px 10px;cursor:pointer}
+nav{display:flex;gap:4px;overflow-x:auto;margin-top:10px;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{background:transparent;border:0;color:#ffffffc0;padding:9px 14px;border-radius:10px 10px 0 0;cursor:pointer;white-space:nowrap;font-weight:500}
+nav button.on{background:var(--bg);color:var(--navy);font-weight:700}
+main{max-width:1100px;margin:0 auto;padding:14px 12px 110px}
+.card{background:var(--card);border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px #0000000d;border:1px solid var(--line)}
+h2{font-size:18px;margin:4px 0 12px;color:var(--navy)}
+h3{font-size:16px;margin:0 0 10px;color:var(--navy)}
+label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);font-weight:500}
+input,select{border:1px solid #cbd5e1;border-radius:10px;padding:9px 10px;background:#fff;color:var(--txt);min-width:0}
+input:focus,select:focus{outline:2px solid var(--teal);border-color:transparent}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.toolbar label{flex:1 1 160px}
+.btn{border:0;border-radius:10px;padding:10px 16px;cursor:pointer;font-weight:700;background:#e2e8f0;color:var(--txt);display:inline-flex;align-items:center;gap:6px;justify-content:center}
+.btn.primary{background:var(--teal);color:#fff}
+.btn.navy{background:var(--navy);color:#fff}
+.btn.danger{background:#fee2e2;color:var(--red)}
+.btn.sm{padding:6px 10px;font-size:13px}
+.btn:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sp{flex:1}
+.muted{color:var(--muted);font-size:13px}
+.empty{text-align:center;color:var(--muted);padding:30px 10px}
+.loading{text-align:center;color:var(--muted);padding:30px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border-radius:999px;padding:4px 10px;font-size:13px;font-weight:700;background:#f1f5f9;color:var(--c,#334155);border:1px solid color-mix(in srgb,var(--c,#334155) 30%,transparent)}
+/* login */
+.auth{max-width:380px;margin:8vh auto;padding:0 16px}
+.auth .card{padding:24px}
+.auth .logo{text-align:center;margin-bottom:12px}
+.auth .logo img{width:72px;height:72px;border-radius:18px}
+.auth h1{text-align:center;color:var(--navy);font-size:22px;margin:6px 0 18px}
+.auth form{display:flex;flex-direction:column;gap:12px}
+/* attendance */
+.wrow{display:grid;grid-template-columns:1fr;gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}
+.wrow:last-child{border-bottom:0}
+.winfo b{font-size:15px}
+.winfo small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.seg{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+.seg button{border:1.5px solid #e2e8f0;background:#fff;border-radius:9px;padding:8px 2px;cursor:pointer;font-size:13px;font-weight:700;color:#475569}
+.seg button.on{background:var(--c);border-color:var(--c);color:#fff}
+.note{width:100%;font-size:13px;padding:6px 10px}
+.wrow.unset .winfo b::after{content:" •";color:var(--red)}
+@media(min-width:760px){.wrow{grid-template-columns:220px 1fr 200px;align-items:center}}
+.savebar{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:flex;gap:10px;align-items:center;z-index:15;box-shadow:0 -2px 10px #0001}
+.savebar .btn{min-width:150px}
+.dirty-dot{color:var(--red);font-weight:700}
+/* today */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.fcard{cursor:pointer;border-right:5px solid var(--red)}
+.fcard.done{border-right-color:var(--green)}
+.fcard .st{font-weight:700;font-size:13px;margin:6px 0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:12px}
+.stat{background:#fff;border-radius:14px;padding:12px;border:1px solid var(--line)}
+.stat b{display:block;font-size:24px;color:var(--c,var(--navy))}
+.stat span{font-size:13px;color:var(--muted)}
+/* tables */
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:center;white-space:nowrap}
+th{background:#f1f5f9;color:var(--navy);font-weight:700}
+td.l{text-align:right}
+tr.inactive td{color:#94a3b8}
+.grid-t th,.grid-t td{padding:4px 3px;min-width:22px;font-size:12px}
+.grid-t td.s{font-weight:800;color:#fff}
+.grid-t th.fri{background:#e2e8f0}
+.grid-t td.nm{position:sticky;right:0;background:#fff;text-align:right;min-width:140px;z-index:1}
+/* projects */
+.proj{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+.fitem{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px dashed var(--line)}
+.brush{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.brush button{border:1.5px solid #e2e8f0;background:#fff;border-radius:9px;padding:8px 2px;cursor:pointer;font-size:13px;font-weight:700;color:#475569}
+.brush button.on{background:var(--c);border-color:var(--c);color:#fff;box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 30%,transparent)}
+.mg td.c{min-width:30px;height:34px;cursor:pointer;font-weight:800;user-select:none}
+.mg td.dis{background-color:#f1f5f9;opacity:.5;cursor:not-allowed}
+.mg th.dis{color:#cbd5e1;cursor:not-allowed}
+.mg th.cl{cursor:pointer}
+.mg th.cl:hover{background:#ccfbf1}
+/* modal */
+dialog{border:0;border-radius:16px;padding:0;width:min(520px,94vw);max-height:90vh;box-shadow:0 20px 60px #0004}
+dialog::backdrop{background:#0f172a80}
+.mhead{padding:14px 16px;border-bottom:1px solid var(--line);font-weight:800;color:var(--navy);font-size:16px}
+.mbody{padding:16px;display:flex;flex-direction:column;gap:12px;overflow:auto;max-height:65vh}
+.mfoot{padding:12px 16px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-start}
+.checks{display:flex;flex-direction:column;gap:6px;max-height:220px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:8px}
+.checks label{flex-direction:row;align-items:center;gap:8px;color:var(--txt);font-size:14px}
+.inl{flex-direction:row!important;align-items:center;gap:8px!important;color:var(--txt)!important}
+/* toast */
+#toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 18px;border-radius:12px;z-index:100;font-weight:500;opacity:0;transition:.25s;pointer-events:none;max-width:90vw;text-align:center}
+#toast.show{opacity:1}
+#offline{background:#fef3c7;color:#92400e;text-align:center;font-size:13px;padding:5px}
+#printArea{display:none}
+@media print{
+  @page{size:A4 landscape;margin:8mm}
+  body{background:#fff}
+  body>*:not(#printArea){display:none!important}
+  #printArea{display:block}
+  .pp{page-break-after:always;font-size:9px}
+  .pp:last-child{page-break-after:auto}
+  .pp h1{font-size:14px;margin:0;text-align:center}
+  .pp .ph{display:flex;justify-content:space-between;font-size:11px;margin:4px 0 6px}
+  .pp table{font-size:8.5px}
+  .pp th,.pp td{padding:2px 1px;border:1px solid #94a3b8}
+  .pp td.s{-webkit-print-color-adjust:exact;print-color-adjust:exact;color:#000;font-weight:700}
+  .pp th{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .sig{display:flex;justify-content:space-around;margin-top:18px;font-size:11px}
+}
+</style>
+</head>
+<body>
+<div id="offline" class="hidden">📴 مفيش إنترنت — التحضير هيتحفظ على الجهاز ويترفع أول ما النت يرجع</div>
+
+<!-- شاشة الدخول -->
+<div id="loginView" class="auth hidden">
+  <div class="card">
+    <div class="logo"><img src="icons/icon-192.png" alt=""></div>
+    <h1>تحضير العمال</h1>
+    <form id="loginForm">
+      <label>اسم المستخدم<input id="lgUser" autocomplete="username" required dir="ltr"></label>
+      <label>كلمة السر<input id="lgPass" type="password" autocomplete="current-password" required dir="ltr"></label>
+      <button class="btn primary" type="submit">دخول</button>
+    </form>
+  </div>
+</div>
+
+<!-- إنشاء حساب المدير أول مرة -->
+<div id="setupView" class="auth hidden">
+  <div class="card">
+    <div class="logo"><img src="icons/icon-192.png" alt=""></div>
+    <h1>أول تشغيل: إنشاء حساب المدير</h1>
+    <p class="muted" style="margin-top:-8px">الشاشة دي بتظهر مرة واحدة بس. الحساب ده هيكون له كل الصلاحيات.</p>
+    <form id="setupForm">
+      <label>الاسم<input id="suName" required></label>
+      <label>اسم المستخدم (حروف إنجليزي وأرقام)<input id="suUser" required dir="ltr" pattern="[A-Za-z0-9._]{3,}"></label>
+      <label>كلمة السر (6 حروف على الأقل)<input id="suPass" type="password" required minlength="6" dir="ltr"></label>
+      <button class="btn primary" type="submit">إنشاء الحساب</button>
+    </form>
+  </div>
+</div>
+
+<div id="cfgView" class="auth hidden"><div class="card"><h1>⚙️ الإعداد ناقص</h1><p>لازم تحط بيانات Firebase في ملف <b>firebase-config.js</b> الأول.</p></div></div>
+
+<!-- التطبيق -->
+<div id="appView" class="hidden">
+  <header>
+    <div class="hrow">
+      <div class="brand"><img src="icons/icon-192.png" alt="">تحضير العمال</div>
+      <div class="who"><span id="whoName"></span>
+        <button class="hbtn" id="btnPw" title="تغيير كلمة السر">🔑</button>
+        <button class="hbtn" id="btnOut">خروج</button></div>
+    </div>
+    <nav id="nav"></nav>
+  </header>
+  <main id="view"></main>
+</div>
+
+<dialog id="dlg"><form method="dialog" id="dlgForm"><div class="mhead" id="dlgTitle"></div><div class="mbody" id="dlgBody"></div><div class="mfoot" id="dlgFoot"></div></form></dialog>
+<div id="toast"></div>
+<div id="printArea"></div>
+
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged, updatePassword } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, collection, getDocs, query, where, writeBatch, serverTimestamp, onSnapshot } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import { firebaseConfig, companyName } from './firebase-config.js';
+
+/* ============ أدوات ============ */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const z = n => String(n).padStart(2,'0');
+const ymd = (d = new Date()) => `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`;
+const ar = (a,b) => String(a||'').localeCompare(String(b||''),'ar');
+const DOMAIN = '@attend.app';
+const userEmail = u => u.trim().toLowerCase() + DOMAIN;
+const ST = {
+  P:{t:'حاضر',l:'ح',c:'#16a34a'}, T:{t:'متأخر',l:'ت',c:'#d97706'}, A:{t:'غائب',l:'غ',c:'#dc2626'},
+  L:{t:'إجازة',l:'إ',c:'#2563eb'}, S:{t:'مرضي',l:'م',c:'#9333ea'}, R:{t:'راحة',l:'ر',c:'#64748b'}
+};
+const ORDER = ['P','T','A','L','S','R'];
+const DAYS_AR = ['أحد','اثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت'];
+let toastT;
+function toast(m, ms = 2600){ const t=$('#toast'); t.textContent=m; t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),ms); }
+function show(id){ ['loginView','setupView','cfgView','appView'].forEach(v=>$('#'+v).classList.toggle('hidden', v!==id)); }
+function errMsg(e){
+  const c = e?.code || '';
+  if (c.includes('invalid-credential') || c.includes('wrong-password') || c.includes('user-not-found')) return 'اسم المستخدم أو كلمة السر غلط';
+  if (c.includes('email-already-in-use')) return 'اسم المستخدم ده مستخدم قبل كده، اختار اسم تاني';
+  if (c.includes('weak-password')) return 'كلمة السر ضعيفة (6 حروف على الأقل)';
+  if (c.includes('network')) return 'مشكلة في الإنترنت';
+  if (c.includes('permission')) return 'مالكش صلاحية للعملية دي';
+  if (c.includes('too-many-requests')) return 'محاولات كتير، استنى شوية وجرب تاني';
+  if (c.includes('requires-recent-login')) return 'لازم تخرج وتدخل تاني الأول وبعدين تغيّر كلمة السر';
+  return 'حصل خطأ: ' + (e?.message || e);
+}
+
+/* ============ Firebase ============ */
+if (!firebaseConfig.apiKey || firebaseConfig.apiKey.startsWith('PASTE')) { show('cfgView'); throw new Error('config'); }
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+let db;
+try { db = initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) }); }
+catch { db = initializeFirestore(app, {}); }
+const C = n => collection(db, n);
+
+/* ============ الحالة ============ */
+let me = null, projects = [], facilities = [], workers = [];
+let current = null, cleanup = null, creatingAdmin = false, openWin = null;
+const pName = id => projects.find(p=>p.id===id)?.name || '—';
+const fObj = id => facilities.find(f=>f.id===id);
+const fName = id => fObj(id)?.name || '—';
+const fFull = id => { const f=fObj(id); return f ? `${pName(f.projectId)} — ${f.name}` : '—'; };
+const isAdmin = () => me?.role === 'admin';
+const myFacilities = () => isAdmin() ? facilities : facilities.filter(f => (me.facilityIds||[]).includes(f.id));
+const docs = s => s.docs.map(d => ({ id:d.id, ...d.data() }));
+
+async function loadBase(){
+  const [ps, fs] = await Promise.all([getDocs(C('att_projects')), getDocs(C('att_facilities'))]);
+  projects = docs(ps).sort((a,b)=>ar(a.name,b.name));
+  facilities = docs(fs).sort((a,b)=> ar(pName(a.projectId),pName(b.projectId)) || ar(a.name,b.name));
+  if (isAdmin()) workers = docs(await getDocs(C('att_workers')));
+  else {
+    workers = [];
+    for (const f of myFacilities()) workers.push(...docs(await getDocs(query(C('att_workers'), where('facilityId','==',f.id)))));
+  }
+  workers.sort((a,b)=>ar(a.name,b.name));
+  await loadOpen();
+}
+async function loadOpen(){
+  try { const o = await getDoc(doc(db,'att_meta','open')); openWin = o.exists() && o.data().on ? o.data() : null; } catch { openWin = null; }
+}
+const yesterday = () => ymd(new Date(Date.now()-864e5));
+// هل المستخدم ده يقدر يحضّر اليوم ده؟
+function canEdit(d){
+  if (!d || d > ymd()) return false;
+  if (isAdmin()) return true;
+  if (d >= yesterday()) return true;
+  return !!openWin && d >= openWin.from && d <= openWin.to;
+}
+const fmtD = d => d ? d.split('-').reverse().join('/') : '';
+
+/* ============ الدخول ============ */
+window.addEventListener('online', ()=>$('#offline').classList.add('hidden'));
+window.addEventListener('offline', ()=>$('#offline').classList.remove('hidden'));
+if (!navigator.onLine) $('#offline').classList.remove('hidden');
+
+async function boot(u){
+  if (!u) {
+    me = null;
+    let setupDone = true;
+    try { setupDone = (await getDoc(doc(db,'att_meta','setup'))).exists(); } catch {}
+    show(setupDone ? 'loginView' : 'setupView');
+    return;
+  }
+  try {
+    const s = await getDoc(doc(db,'att_users',u.uid));
+    if (!s.exists()) { toast('الحساب ده اتلغى أو مالوش صلاحية'); await signOut(auth); return; }
+    me = { uid:u.uid, ...s.data() };
+    await loadBase();
+    startApp();
+  } catch(e) { toast(errMsg(e), 4000); show('loginView'); }
+}
+onAuthStateChanged(auth, u => { if (!creatingAdmin) boot(u); });
+
+$('#loginForm').onsubmit = async e => {
+  e.preventDefault();
+  const b = e.target.querySelector('button'); b.disabled = true;
+  try { await signInWithEmailAndPassword(auth, userEmail($('#lgUser').value), $('#lgPass').value); }
+  catch(err){ toast(errMsg(err)); }
+  b.disabled = false;
+};
+$('#setupForm').onsubmit = async e => {
+  e.preventDefault();
+  const b = e.target.querySelector('button'); b.disabled = true;
+  creatingAdmin = true;
+  try {
+    const username = $('#suUser').value.trim().toLowerCase();
+    const cred = await createUserWithEmailAndPassword(auth, userEmail(username), $('#suPass').value);
+    const batch = writeBatch(db);
+    batch.set(doc(db,'att_users',cred.user.uid), { name:$('#suName').value.trim(), username, role:'admin', facilityIds:[] });
+    batch.set(doc(db,'att_meta','setup'), { adminUid: cred.user.uid, at: serverTimestamp() });
+    await batch.commit();
+    creatingAdmin = false;
+    await boot(cred.user);
+    toast('تم إنشاء حساب المدير ✓ ابدأ بإضافة المشاريع والمنشآت');
+  } catch(err){ creatingAdmin = false; toast(errMsg(err), 4000); }
+  b.disabled = false;
+};
+$('#btnOut').onclick = async () => { if (!confirmLeave()) return; cleanup?.(); await signOut(auth); };
+$('#btnPw').onclick = () => isAdmin() && modal('تغيير كلمة السر', `
+  <label>كلمة السر الجديدة<input id="np1" type="password" minlength="6" required dir="ltr"></label>
+  <label>تأكيد كلمة السر<input id="np2" type="password" minlength="6" required dir="ltr"></label>`, async () => {
+    const a=$('#np1').value, b=$('#np2').value;
+    if (a.length<6) return toast('6 حروف على الأقل'), false;
+    if (a!==b) return toast('كلمتين السر مش متطابقين'), false;
+    try { await updatePassword(auth.currentUser, a); toast('تم تغيير كلمة السر ✓'); }
+    catch(e){ toast(errMsg(e),4000); return false; }
+  });
+
+/* ============ التنقل ============ */
+const TABS_ADMIN = [['today','اليوم'],['attend','التحضير'],['month','تحضير الشهر'],['report','التقارير'],['workers','العمال'],['places','المشاريع والمنشآت'],['users','المشرفين']];
+const TABS_SUP = [['attend','التحضير'],['report','تقرير الشهر']];
+function startApp(){
+  show('appView');
+  att.fid = null; att.date = ymd(); att.dirty = false; report = null;
+  $('#whoName').textContent = me.name + (isAdmin() ? ' (مدير)' : '');
+  $('#btnPw').classList.toggle('hidden', !isAdmin());
+  buildNav();
+  $('#nav').onclick = e => { const k=e.target.dataset?.t; if (k) go(k); };
+  go(isAdmin() ? 'today' : 'attend');
+}
+function buildNav(){
+  const tabs = isAdmin() ? TABS_ADMIN : (openWin ? [TABS_SUP[0],['month','تحضير الشهر'],TABS_SUP[1]] : TABS_SUP);
+  $('#nav').innerHTML = tabs.map(([k,t])=>`<button data-t="${k}" class="${k===current?'on':''}">${t}</button>`).join('');
+}
+// المشرف: نتأكد من الفترة المفتوحة كل ما يتنقل بين الشاشات
+async function refreshOpen(){
+  if (isAdmin()) return;
+  const before = JSON.stringify(openWin);
+  await loadOpen();
+  if (before !== JSON.stringify(openWin)) { buildNav(); if (!hasDirty() && (current==='attend'||current==='month')) go(current); }
+}
+function go(tab){
+  if (!confirmLeave()) return;
+  cleanup?.(); cleanup = null; current = tab;
+  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on', b.dataset.t===tab));
+  ({today:viewToday, attend:viewAttend, month:viewMonth, report:viewReport, workers:viewWorkers, places:viewPlaces, users:viewUsers})[tab]();
+  window.scrollTo(0,0);
+  refreshOpen();
+}
+const view = $('#view');
+
+/* ============ نافذة منبثقة ============ */
+function modal(title, body, onSave, { saveText='حفظ', extra='' } = {}){
+  const d = $('#dlg');
+  $('#dlgTitle').textContent = title;
+  $('#dlgBody').innerHTML = body;
+  $('#dlgFoot').innerHTML = `${onSave?`<button class="btn primary" value="ok" id="dlgOk">${saveText}</button>`:''}<button class="btn" value="cancel" formnovalidate>${onSave?'إلغاء':'إغلاق'}</button><span class="sp"></span>${extra}`;
+  $('#dlgForm').onsubmit = async e => {
+    if (e.submitter?.value !== 'ok') return;
+    e.preventDefault();
+    const ok = $('#dlgOk'); ok.disabled = true;
+    const r = await onSave();
+    ok.disabled = false;
+    if (r !== false) d.close();
+  };
+  if (!d.open) d.showModal();
+  return d;
+}
+
+/* ============ اليوم (المدير) ============ */
+function viewToday(){
+  const t = ymd();
+  const d = new Date();
+  view.innerHTML = `<h2>تحضير اليوم — ${DAYS_AR[d.getDay()]} ${t}</h2><div id="openCard"></div><div id="tStats" class="stats"></div><div id="tGrid" class="grid"><div class="loading">جاري التحميل…</div></div>`;
+  if (!facilities.length) { view.innerHTML += `<div class="card empty">ابدأ بإضافة المشاريع والمنشآت من تبويب <b>المشاريع والمنشآت</b>، وبعدين العمال والمشرفين.</div>`; $('#tGrid').innerHTML=''; return; }
+  renderOpenCard();
+  const unsub = onSnapshot(query(C('att_days'), where('date','==',t)), snap => {
+    const byF = {}; snap.forEach(x => byF[x.data().facilityId] = x.data());
+    let tot=0, pres=0, abs=0, other=0, pending=0;
+    $('#tGrid').innerHTML = facilities.map(f => {
+      const ws = workers.filter(w=>w.facilityId===f.id && w.active!==false);
+      tot += ws.length;
+      const day = byF[f.id];
+      if (!day) { pending++; return `<div class="card fcard" data-f="${f.id}"><b>${esc(f.name)}</b><div class="muted">${esc(pName(f.projectId))}</div><div class="st" style="color:var(--red)">⏳ لم يتم التحضير</div><div class="muted">${ws.length} عامل</div></div>`; }
+      const cnt = countRec(day.records);
+      pres += cnt.P + cnt.T; abs += cnt.A; other += cnt.L + cnt.S + cnt.R;
+      const at = day.at?.toDate ? day.at.toDate() : null;
+      return `<div class="card fcard done" data-f="${f.id}"><b>${esc(f.name)}</b><div class="muted">${esc(pName(f.projectId))}</div>
+        <div class="st" style="color:var(--green)">✓ تم بواسطة ${esc(day.byName||'')}${at?` الساعة ${z(at.getHours())}:${z(at.getMinutes())}`:''}</div>
+        <div class="chips">${chipsHtml(cnt)}</div></div>`;
+    }).join('');
+    $('#tStats').innerHTML = [
+      ['إجمالي العمال',tot,'var(--navy)'],['حاضر',pres,ST.P.c],['غائب',abs,ST.A.c],['إجازة/مرضي/راحة',other,ST.L.c],['منشآت لم تحضّر',pending,'#b45309']
+    ].map(([l,v,c])=>`<div class="stat" style="--c:${c}"><b>${v}</b><span>${l}</span></div>`).join('');
+  }, e => toast(errMsg(e)));
+  $('#tGrid').onclick = e => { const c=e.target.closest('[data-f]'); if (c){ att.fid=c.dataset.f; att.date=ymd(); go('attend'); } };
+  cleanup = unsub;
+}
+function openBanner(){
+  if (!openWin || isAdmin()) return '';
+  return `<div class="card" style="background:#ecfdf5;border-color:#a7f3d0;color:#065f46"><b>📅 التحضير مفتوح من ${fmtD(openWin.from)} لـ ${fmtD(openWin.to)}</b><div class="muted" style="color:#047857">تقدر تسجّل الأيام دي من تبويب «تحضير الشهر» مرة واحدة، أو يوم يوم من هنا.</div></div>`;
+}
+function renderOpenCard(){
+  const el = $('#openCard'); if (!el) return;
+  const t = ymd(), first = t.slice(0,8)+'01';
+  el.innerHTML = `<div class="card" style="border-right:5px solid ${openWin?'var(--green)':'#94a3b8'}">
+    <h3>📅 فتح فترة قديمة للمشرفين</h3>
+    ${openWin ? `<div style="color:var(--green);font-weight:700;margin-bottom:8px">✓ مفتوح دلوقتي من ${fmtD(openWin.from)} لـ ${fmtD(openWin.to)}</div>`
+              : `<div class="muted" style="margin-bottom:8px">مقفول — المشرفين يقدروا يحضّروا النهارده وامبارح بس.</div>`}
+    <div class="toolbar">
+      <label>من<input type="date" id="owF" value="${openWin?.from || first}" max="${t}"></label>
+      <label>إلى<input type="date" id="owT" value="${openWin?.to || t}" max="${t}"></label>
+      <button class="btn primary" id="owOpen">${openWin?'تعديل الفترة':'فتح'}</button>
+      ${openWin?'<button class="btn danger" id="owClose">قفل</button>':''}
+    </div></div>`;
+  $('#owOpen').onclick = async () => {
+    const from = $('#owF').value, to = $('#owT').value;
+    if (!from || !to || from > to) return toast('اختار تاريخ البداية قبل النهاية');
+    if (to > t) return toast('مينفعش تاريخ في المستقبل');
+    try { await setDoc(doc(db,'att_meta','open'), { on:true, from, to, byName:me.name, at:serverTimestamp() }); openWin = { on:true, from, to }; renderOpenCard(); toast('تم فتح الفترة للمشرفين ✓ (هيظهرلهم أول ما يتنقلوا في البرنامج)', 4500); }
+    catch(e){ toast(errMsg(e)); }
+  };
+  if (openWin) $('#owClose').onclick = async () => {
+    try { await setDoc(doc(db,'att_meta','open'), { on:false, from:openWin.from, to:openWin.to, byName:me.name, at:serverTimestamp() }); openWin = null; renderOpenCard(); toast('تم قفل الفترة ✓'); }
+    catch(e){ toast(errMsg(e)); }
+  };
+}
+function countRec(rec){ const c={P:0,T:0,A:0,L:0,S:0,R:0}; Object.values(rec||{}).forEach(r=>{ if (c[r.s]!==undefined) c[r.s]++; }); return c; }
+function chipsHtml(c){ return ORDER.filter(k=>c[k]).map(k=>`<span class="chip" style="--c:${ST[k].c}">${ST[k].t} ${c[k]}</span>`).join('') || '<span class="muted">—</span>'; }
+
+/* ============ التحضير ============ */
+const att = { fid:null, date:ymd(), rec:{}, dirty:false, meta:null, list:[] };
+const hasDirty = () => (current==='attend' && att.dirty) || (current==='month' && mg.dirty.size>0);
+function confirmLeave(){
+  if (!hasDirty()) return true;
+  if (!confirm('فيه تعديلات في التحضير ما اتحفظتش. تخرج من غير حفظ؟')) return false;
+  att.dirty = false; mg.dirty = new Set(); return true;
+}
+window.addEventListener('beforeunload', e => { if (hasDirty()) { e.preventDefault(); e.returnValue=''; } });
+
+function viewAttend(){
+  const fs = myFacilities();
+  if (!fs.length) { view.innerHTML = `<div class="card empty">${isAdmin()?'ضيف منشآت الأول من تبويب المشاريع والمنشآت':'مفيش منشآت متاحة ليك، كلّم المدير.'}</div>`; return; }
+  if (!att.fid || !fs.some(f=>f.id===att.fid)) att.fid = fs[0].id;
+  const today = ymd();
+  const minD = isAdmin() ? '' : (openWin && openWin.from < yesterday() ? openWin.from : yesterday());
+  if (!canEdit(att.date)) att.date = today;
+  view.innerHTML = `${openBanner()}
+    <div class="card toolbar">
+      <label${fs.length===1?' style="display:none"':''}>المنشأة<select id="aF">${fs.map(f=>`<option value="${f.id}" ${f.id===att.fid?'selected':''}>${esc(fFull(f.id))}</option>`).join('')}</select></label>
+      ${fs.length===1?`<div style="flex:1 1 160px"><div class="muted">المنشأة</div><b style="font-size:16px;color:var(--navy)">🏢 ${esc(fFull(fs[0].id))}</b></div>`:''}
+      <label>التاريخ<input type="date" id="aD" value="${att.date}" max="${today}" ${minD?`min="${minD}"`:''}></label>
+    </div>
+    <div id="aBody"><div class="loading">جاري التحميل…</div></div>`;
+  $('#aF').onchange = e => { if (!confirmLeave()) { e.target.value=att.fid; return; } att.fid=e.target.value; loadAttend(); };
+  $('#aD').onchange = e => {
+    const v = e.target.value;
+    if (!canEdit(v)) { toast(isAdmin()?'مينفعش تاريخ في المستقبل':(openWin?`تقدر تحضّر النهارده وامبارح، أو من ${fmtD(openWin.from)} لـ ${fmtD(openWin.to)}`:'تقدر تحضّر النهارده أو امبارح بس'), 4000); e.target.value=att.date; return; }
+    if (!confirmLeave()) { e.target.value=att.date; return; }
+    att.date = v; loadAttend();
+  };
+  loadAttend();
+}
+async function loadAttend(){
+  const body = $('#aBody'); body.innerHTML = '<div class="loading">جاري التحميل…</div>';
+  try {
+    const s = await getDoc(doc(db,'att_days',`${att.fid}_${att.date}`));
+    att.meta = s.exists() ? s.data() : null;
+    att.rec = att.meta ? JSON.parse(JSON.stringify(att.meta.records||{})) : {};
+  } catch(e) { att.meta=null; att.rec={}; toast(errMsg(e)); }
+  att.dirty = false;
+  renderAttend();
+}
+function renderAttend(){
+  const body = $('#aBody'); if (!body) return;
+  const list = workers.filter(w=>w.facilityId===att.fid && w.active!==false).map(w=>({id:w.id,name:w.name,no:w.no||'',job:w.job||''}));
+  for (const [id,r] of Object.entries(att.rec)) if (!list.some(w=>w.id===id)) list.push({ id, name:r.n||'عامل', no:r.no||'', job:'(منقول/موقوف)' });
+  att.list = list;
+  if (!list.length) { body.innerHTML = `<div class="card empty">مفيش عمال في المنشأة دي${isAdmin()?' — ضيفهم من تبويب <b>العمال</b>':''}.</div>`; return; }
+  const d = new Date(att.date+'T12:00');
+  const at = att.meta?.at?.toDate ? att.meta.at.toDate() : null;
+  body.innerHTML = `
+    <div class="card">
+      <div class="row"><h3 style="margin:0">${DAYS_AR[d.getDay()]} ${att.date}</h3><span class="sp"></span>
+        <button class="btn sm navy" id="allP">✓ الكل حاضر</button>
+        <button class="btn sm" id="allR">الكل راحة</button></div>
+      <div class="muted" style="margin-top:6px">${att.meta ? `آخر حفظ: ${esc(att.meta.byName||'')}${at?` — ${ymd(at)} ${z(at.getHours())}:${z(at.getMinutes())}`:''}` : '⏳ لسه ما اتحضّرش اليوم ده'}</div>
+    </div>
+    <div class="card" id="aList">${list.map((w,i)=>{
+      const r = att.rec[w.id] || {};
+      return `<div class="wrow ${r.s?'':'unset'}" data-id="${w.id}">
+        <div class="winfo"><b>${i+1}. ${esc(w.name)}</b><small>${esc([w.no,w.job].filter(Boolean).join(' · '))}</small></div>
+        <div class="seg">${ORDER.map(k=>`<button type="button" data-s="${k}" class="${r.s===k?'on':''}" style="--c:${ST[k].c}">${ST[k].t}</button>`).join('')}</div>
+        <input class="note" placeholder="ملاحظة (اختياري)" value="${esc(r.note||'')}">
+      </div>`;}).join('')}</div>
+    <div class="savebar"><div><div id="aCnt" class="chips"></div><div id="aDirty" class="muted"></div></div><span class="sp"></span><button class="btn primary" id="aSave">💾 حفظ التحضير</button></div>`;
+  updCounts();
+  const setS = (w,k) => { const r = att.rec[w.id] || {}; att.rec[w.id] = { ...r, s:k, n:w.name, no:w.no }; };
+  $('#aList').onclick = e => {
+    const b = e.target.closest('.seg button'); if (!b) return;
+    const row = b.closest('.wrow'), w = list.find(x=>x.id===row.dataset.id);
+    setS(w, b.dataset.s);
+    row.querySelectorAll('.seg button').forEach(x=>x.classList.toggle('on', x===b));
+    row.classList.remove('unset');
+    att.dirty = true; updCounts();
+  };
+  $('#aList').oninput = e => {
+    if (!e.target.classList.contains('note')) return;
+    const id = e.target.closest('.wrow').dataset.id;
+    att.rec[id] = { ...(att.rec[id]||{}), note: e.target.value };
+    att.dirty = true; updCounts();
+  };
+  const all = k => { list.forEach(w=>setS(w,k)); att.dirty=true; const sy=scrollY; renderAttend(); att.dirty=true; updCounts(); scrollTo(0,sy); };
+  $('#allP').onclick = () => all('P');
+  $('#allR').onclick = () => all('R');
+  $('#aSave').onclick = saveAttend;
+}
+function updCounts(){
+  const el = $('#aCnt'); if (!el) return;
+  const c = countRec(att.rec);
+  const unset = att.list.filter(w=>!att.rec[w.id]?.s).length;
+  el.innerHTML = chipsHtml(c) + (unset?`<span class="chip" style="--c:#b91c1c">لم يُحدد ${unset}</span>`:'');
+  $('#aDirty').innerHTML = att.dirty ? '<span class="dirty-dot">● فيه تعديلات ما اتحفظتش</span>' : '';
+}
+async function saveAttend(){
+  const unset = att.list.filter(w=>!att.rec[w.id]?.s);
+  if (unset.length && !confirm(`فيه ${unset.length} عامل لسه ما اتحددتش حالتهم. تحفظ كده؟`)) return;
+  const f = fObj(att.fid);
+  const records = {};
+  for (const [id,r] of Object.entries(att.rec)) if (r.s) records[id] = { s:r.s, n:r.n||'', no:r.no||'', ...(r.note?.trim()?{note:r.note.trim()}:{}) };
+  const payload = { facilityId:att.fid, projectId:f?.projectId||'', date:att.date, month:att.date.slice(0,7), records, byUid:me.uid, byName:me.name, at:serverTimestamp() };
+  const btn = $('#aSave'); btn.disabled = true;
+  const p = setDoc(doc(db,'att_days',`${att.fid}_${att.date}`), payload);
+  if (!navigator.onLine) {
+    p.catch(e=>toast(errMsg(e)));
+    att.dirty = false; att.meta = { ...payload, at:{ toDate:()=>new Date() } }; renderAttend();
+    toast('📴 اتحفظ على الجهاز، وهيترفع أول ما النت يرجع', 4000);
+    return;
+  }
+  try { await p; att.dirty=false; att.meta = { ...payload, at:{ toDate:()=>new Date() } }; renderAttend(); toast('تم حفظ التحضير ✓'); }
+  catch(e){ toast(errMsg(e)); btn.disabled=false; }
+}
+
+/* ============ تحضير الشهر ============ */
+const mg = { fid:null, m:null, days:{}, dirty:new Set(), list:[], brush:'A', nd:30, y:0, mo:0 };
+const mDate = d => `${mg.m}-${z(d)}`;
+function viewMonth(){
+  const fs = myFacilities();
+  if (!fs.length) { view.innerHTML = `<div class="card empty">مفيش منشآت متاحة.</div>`; return; }
+  if (!isAdmin() && !openWin) { view.innerHTML = `<div class="card empty">التحضير الشهري مقفول دلوقتي. كلّم المدير يفتحلك الفترة.</div>`; return; }
+  if (!mg.fid || !fs.some(f=>f.id===mg.fid)) mg.fid = fs[0].id;
+  const t = ymd(), maxM = t.slice(0,7), minM = isAdmin() ? '' : (openWin.from < yesterday() ? openWin.from : yesterday()).slice(0,7);
+  if (!mg.m || mg.m > maxM || (minM && mg.m < minM)) mg.m = isAdmin() ? maxM : minM;
+  view.innerHTML = `${openBanner()}
+    <div class="card toolbar">
+      <label${fs.length===1?' style="display:none"':''}>المنشأة<select id="mF">${fs.map(f=>`<option value="${f.id}" ${f.id===mg.fid?'selected':''}>${esc(fFull(f.id))}</option>`).join('')}</select></label>
+      ${fs.length===1?`<div style="flex:1 1 160px"><div class="muted">المنشأة</div><b style="font-size:16px;color:var(--navy)">🏢 ${esc(fFull(fs[0].id))}</b></div>`:''}
+      <label>الشهر<input type="month" id="mM" value="${mg.m}" max="${maxM}" ${minM?`min="${minM}"`:''}></label>
+    </div>
+    <div id="mBody"><div class="loading">جاري التحميل…</div></div>`;
+  $('#mF').onchange = e => { if (!confirmLeave()) { e.target.value=mg.fid; return; } mg.fid=e.target.value; loadMonth(); };
+  $('#mM').onchange = e => {
+    const v = e.target.value;
+    if (!v || v > maxM || (minM && v < minM)) { toast('الشهر ده مش متاح'); e.target.value = mg.m; return; }
+    if (!confirmLeave()) { e.target.value=mg.m; return; }
+    mg.m = v; loadMonth();
+  };
+  loadMonth();
+}
+async function loadMonth(){
+  const body = $('#mBody'); if (body) body.innerHTML = '<div class="loading">جاري التحميل…</div>';
+  const [y, mo] = mg.m.split('-').map(Number);
+  mg.y = y; mg.mo = mo; mg.nd = new Date(y, mo, 0).getDate();
+  mg.days = {}; mg.dirty = new Set();
+  try {
+    const snap = await getDocs(query(C('att_days'), where('facilityId','==',mg.fid), where('month','==',mg.m)));
+    snap.forEach(d => { const x = d.data(); mg.days[+x.date.slice(8)] = JSON.parse(JSON.stringify(x.records||{})); });
+  } catch(e) { toast(errMsg(e)); }
+  const list = workers.filter(w=>w.facilityId===mg.fid && w.active!==false).map(w=>({id:w.id,name:w.name,no:w.no||''}));
+  Object.values(mg.days).forEach(rec => Object.entries(rec).forEach(([id,r]) => { if (!list.some(w=>w.id===id)) list.push({ id, name:r.n||'عامل', no:r.no||'' }); }));
+  mg.list = list;
+  renderMonth();
+}
+function mCell(s){ return s ? `background:${ST[s].c};color:#fff` : ''; }
+function renderMonth(){
+  const body = $('#mBody'); if (!body) return;
+  if (!mg.list.length) { body.innerHTML = `<div class="card empty">مفيش عمال في المنشأة دي.</div>`; return; }
+  const days = Array.from({length:mg.nd},(_,i)=>i+1);
+  const dow = d => new Date(mg.y, mg.mo-1, d).getDay();
+  const ok = d => canEdit(mDate(d));
+  const sx = $('#mGridWrap')?.scrollLeft;
+  body.innerHTML = `
+    <div class="card">
+      <div class="muted" style="margin-bottom:8px">١- اختار الحالة &nbsp; ٢- اضغط على الخانات اللي عايز تحطها فيها. ولو ضغطت على <b>رقم اليوم</b> فوق، الحالة بتتحط لكل العمال في اليوم ده.</div>
+      <div class="brush">${[...ORDER,'X'].map(k=>`<button type="button" data-b="${k}" class="${mg.brush===k?'on':''}" style="--c:${k==='X'?'#64748b':ST[k].c}">${k==='X'?'✕ مسح':ST[k].t}</button>`).join('')}</div>
+      <div class="row" style="margin-top:10px"><button class="btn sm navy" id="mFillP">✓ املأ الفاضي «حاضر»</button><button class="btn sm" id="mFri">كل يوم جمعة «راحة»</button></div>
+    </div>
+    <div class="card tw" id="mGridWrap" style="padding:8px"><table class="grid-t mg" id="mGrid">
+      <tr><th class="nm">العامل</th>${days.map(d=>`<th data-d="${d}" class="${dow(d)===5?'fri':''} ${ok(d)?'cl':'dis'}">${d}<br><small>${DAYS_AR[dow(d)].slice(0,2)}</small></th>`).join('')}<th>حضور</th><th>غياب</th></tr>
+      ${mg.list.map(w=>`<tr data-w="${w.id}"><td class="nm"><b>${esc(w.name)}</b></td>${days.map(d=>{ const s=mg.days[d]?.[w.id]?.s; return `<td data-d="${d}" class="c ${ok(d)?'':'dis'}" style="${mCell(s)}">${s?ST[s].l:''}</td>`; }).join('')}<td class="tp"></td><td class="ta"></td></tr>`).join('')}
+    </table></div>
+    <div class="savebar"><div><div id="mInfo" class="muted"></div></div><span class="sp"></span><button class="btn primary" id="mSave">💾 حفظ الشهر</button></div>`;
+  if (sx) $('#mGridWrap').scrollLeft = sx;
+  mTotals();
+  body.querySelector('.brush').onclick = e => { const b=e.target.closest('[data-b]'); if (!b) return; mg.brush=b.dataset.b; body.querySelectorAll('.brush button').forEach(x=>x.classList.toggle('on',x===b)); };
+  const paint = (d, w) => {
+    if (!ok(d)) return false;
+    const rec = mg.days[d] ||= {};
+    if (mg.brush === 'X') { if (!rec[w.id]) return false; delete rec[w.id]; }
+    else rec[w.id] = { ...(rec[w.id]||{}), s:mg.brush, n:w.name, no:w.no };
+    mg.dirty.add(d); return true;
+  };
+  $('#mGrid').onclick = e => {
+    const c = e.target.closest('[data-d]'); if (!c) return;
+    const d = +c.dataset.d;
+    if (!ok(d)) return toast('اليوم ده مش متاح ليك');
+    if (c.tagName === 'TH') { mg.list.forEach(w=>paint(d,w)); renderMonth(); return; }
+    const w = mg.list.find(x=>x.id===c.closest('tr').dataset.w);
+    if (paint(d, w)) { const s = mg.days[d][w.id]?.s; c.setAttribute('style', mCell(s)); c.textContent = s?ST[s].l:''; mTotals(); }
+  };
+  $('#mFillP').onclick = () => { const b=mg.brush; mg.brush='P'; days.forEach(d=>mg.list.forEach(w=>{ if (!mg.days[d]?.[w.id]?.s) paint(d,w); })); mg.brush=b; renderMonth(); };
+  $('#mFri').onclick = () => { const b=mg.brush; mg.brush='R'; days.filter(d=>dow(d)===5).forEach(d=>mg.list.forEach(w=>paint(d,w))); mg.brush=b; renderMonth(); };
+  $('#mSave').onclick = saveMonth;
+}
+function mTotals(){
+  document.querySelectorAll('#mGrid tr[data-w]').forEach(tr => {
+    const id = tr.dataset.w; let p=0, a=0;
+    for (let d=1; d<=mg.nd; d++) { const s = mg.days[d]?.[id]?.s; if (s==='P'||s==='T') p++; if (s==='A') a++; }
+    tr.querySelector('.tp').textContent = p; tr.querySelector('.ta').textContent = a || '';
+  });
+  const el = $('#mInfo'); if (el) el.innerHTML = mg.dirty.size ? `<span class="dirty-dot">● ${mg.dirty.size} يوم اتعدّل ولسه ما اتحفظش</span>` : 'كل التعديلات محفوظة';
+}
+async function saveMonth(){
+  const ds = [...mg.dirty].filter(d => canEdit(mDate(d))).sort((a,b)=>a-b);
+  if (!ds.length) return toast('مفيش تعديلات');
+  const f = fObj(mg.fid);
+  const btn = $('#mSave'); btn.disabled = true;
+  const jobs = [];
+  for (const d of ds) {
+    const records = {};
+    for (const [id,r] of Object.entries(mg.days[d]||{})) if (r.s) records[id] = { s:r.s, n:r.n||'', no:r.no||'', ...(r.note?.trim()?{note:r.note.trim()}:{}) };
+    const date = mDate(d);
+    jobs.push(setDoc(doc(db,'att_days',`${mg.fid}_${date}`), { facilityId:mg.fid, projectId:f?.projectId||'', date, month:mg.m, records, byUid:me.uid, byName:me.name, at:serverTimestamp() }));
+  }
+  if (!navigator.onLine) {
+    Promise.allSettled(jobs).then(r => { const bad = r.filter(x=>x.status==='rejected').length; if (bad) toast(`⚠️ ${bad} يوم ما اترفعوش، افتح الشهر تاني وراجعه`, 5000); });
+    mg.dirty = new Set(); mTotals(); btn.disabled = false;
+    return toast(`📴 اتحفظ ${ds.length} يوم على الجهاز، وهيترفعوا أول ما النت يرجع`, 4500);
+  }
+  btn.textContent = 'جاري الحفظ…';
+  const res = await Promise.allSettled(jobs);
+  const bad = ds.filter((d,i)=>res[i].status==='rejected');
+  mg.dirty = new Set(bad);
+  btn.disabled = false; btn.textContent = '💾 حفظ الشهر'; mTotals();
+  if (bad.length) toast(`اتحفظ ${ds.length-bad.length} يوم، و${bad.length} يوم ما اتحفظش (${bad.join('، ')}). ${errMsg(res.find(r=>r.status==='rejected').reason)}`, 6000);
+  else toast(`تم حفظ ${ds.length} يوم ✓`);
+}
+
+/* ============ التقارير ============ */
+let report = null;
+function viewReport(){
+  const fs = myFacilities();
+  const projs = projects.filter(p => fs.some(f=>f.projectId===p.id));
+  const m = report?.m || ymd().slice(0,7);
+  view.innerHTML = `
+    <div class="card toolbar">
+      <label>الشهر<input type="month" id="rM" value="${m}"></label>
+      <label>المشروع<select id="rP"><option value="">كل المشاريع</option>${projs.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select></label>
+      <label>المنشأة<select id="rF"></select></label>
+      <button class="btn navy" id="rGo">عرض التقرير</button>
+    </div>
+    <div id="rOut"></div>`;
+  const fillF = () => { const p=$('#rP').value; $('#rF').innerHTML = `<option value="">كل المنشآت</option>` + fs.filter(f=>!p||f.projectId===p).map(f=>`<option value="${f.id}">${esc(f.name)}</option>`).join(''); };
+  $('#rP').onchange = fillF; fillF();
+  $('#rGo').onclick = runReport;
+  if (report) renderReport();
+}
+async function runReport(){
+  const m = $('#rM').value; if (!m) return toast('اختار الشهر');
+  const p = $('#rP').value, fsel = $('#rF').value;
+  const fs = myFacilities().filter(f => (!p || f.projectId===p) && (!fsel || f.id===fsel));
+  $('#rOut').innerHTML = '<div class="loading">جاري تجهيز التقرير…</div>';
+  const [y, mo] = m.split('-').map(Number);
+  const nd = new Date(y, mo, 0).getDate();
+  const results = [];
+  try {
+    for (const f of fs) {
+      const snap = await getDocs(query(C('att_days'), where('facilityId','==',f.id), where('month','==',m)));
+      const days = {};
+      snap.forEach(d => { const x=d.data(); days[+x.date.slice(8)] = x.records || {}; });
+      const ids = new Map();
+      workers.filter(w=>w.facilityId===f.id && w.active!==false).forEach(w=>ids.set(w.id,{name:w.name,no:w.no||'',job:w.job||''}));
+      Object.values(days).forEach(rec => Object.entries(rec).forEach(([id,r]) => {
+        if (!ids.has(id)) { const w=workers.find(x=>x.id===id); ids.set(id,{name:w?.name||r.n||'عامل',no:w?.no||r.no||'',job:w?.job||''}); }
+      }));
+      const rows = [...ids.entries()].map(([id,w]) => {
+        const cells = [], tot = {P:0,T:0,A:0,L:0,S:0,R:0,N:0}, notes = [];
+        for (let d=1; d<=nd; d++) {
+          const r = days[d]?.[id];
+          cells.push(r?.s||'');
+          if (r?.s) tot[r.s]++; else if (days[d]) tot.N++;
+          if (r?.note) notes.push(`${d}: ${r.note}`);
+        }
+        return { id, ...w, cells, tot, notes };
+      }).sort((a,b)=>ar(a.name,b.name));
+      results.push({ f, rows, taken:Object.keys(days).map(Number) });
+    }
+  } catch(e) { $('#rOut').innerHTML=''; return toast(errMsg(e)); }
+  report = { m, nd, y, mo, results };
+  renderReport();
+}
+function renderReport(){
+  const { m, nd, y, mo, results } = report;
+  const out = $('#rOut'); if (!out) return;
+  if (!results.length) { out.innerHTML = '<div class="card empty">مفيش منشآت في الاختيار ده</div>'; return; }
+  const dow = d => new Date(y, mo-1, d).getDay();
+  const sum = results.map(r => { const t={P:0,T:0,A:0,L:0,S:0,R:0}; r.rows.forEach(w=>ORDER.forEach(k=>t[k]+=w.tot[k])); return {r,t}; });
+  out.innerHTML = `
+    <div class="card"><div class="row"><h3 style="margin:0">ملخص شهر ${m}</h3><span class="sp"></span>
+      <button class="btn sm primary" id="rX">📊 تصدير Excel</button><button class="btn sm navy" id="rPr">🖨️ طباعة / PDF</button></div>
+      <div class="tw" style="margin-top:10px"><table><tr><th>المشروع</th><th>المنشأة</th><th>العمال</th><th>أيام التحضير</th>${ORDER.map(k=>`<th>${ST[k].t}</th>`).join('')}</tr>
+      ${sum.map(({r,t})=>`<tr><td class="l">${esc(pName(r.f.projectId))}</td><td class="l">${esc(r.f.name)}</td><td>${r.rows.length}</td><td style="color:${r.taken.length<nd?'#b45309':'inherit'}">${r.taken.length} / ${nd}</td>${ORDER.map(k=>`<td>${t[k]||''}</td>`).join('')}</tr>`).join('')}
+      </table></div>
+      <p class="muted">ح حاضر · ت متأخر · غ غائب · إ إجازة · م مرضي · ر راحة. «الحضور» في الإجماليات = حاضر + متأخر. «لم يسجل» = يوم اتحضّر فيه للمنشأة بس العامل ما اتحددش.</p>
+    </div>
+    ${results.map(r => `<div class="card"><h3>${esc(fFull(r.f.id))}</h3>
+      ${r.rows.length ? `<div class="tw"><table class="grid-t"><tr><th class="nm">العامل</th>${Array.from({length:nd},(_,i)=>`<th class="${dow(i+1)===5?'fri':''}">${i+1}<br><small>${DAYS_AR[dow(i+1)].slice(0,2)}</small></th>`).join('')}<th>حضور</th><th>غياب</th><th>إجازة</th><th>مرضي</th><th>راحة</th><th>متأخر</th><th>لم يسجل</th></tr>
+      ${r.rows.map(w=>`<tr><td class="nm"><b>${esc(w.name)}</b>${w.no?`<br><small class="muted">${esc(w.no)}</small>`:''}</td>${w.cells.map(s=>s?`<td class="s" style="background:${ST[s].c}">${ST[s].l}</td>`:'<td></td>').join('')}
+        <td><b>${w.tot.P+w.tot.T}</b></td><td style="color:${ST.A.c}"><b>${w.tot.A||''}</b></td><td>${w.tot.L||''}</td><td>${w.tot.S||''}</td><td>${w.tot.R||''}</td><td>${w.tot.T||''}</td><td>${w.tot.N||''}</td></tr>`).join('')}
+      </table></div>` : '<div class="empty">مفيش عمال</div>'}</div>`).join('')}`;
+  $('#rX').onclick = exportExcel;
+  $('#rPr').onclick = printReport;
+}
+function safeSheet(n, used){ let s = String(n).replace(/[\[\]:*?\/\\]/g,' ').slice(0,28).trim() || 'ورقة'; let x=s, i=2; while (used.has(x)) x = s.slice(0,25)+' '+(i++); used.add(x); return x; }
+function exportExcel(){
+  if (typeof XLSX === 'undefined') return toast('مكتبة Excel لسه بتحمّل، جرب كمان ثانية');
+  const { m, nd, y, mo, results } = report;
+  const hd = { font:{bold:true,color:{rgb:'FFFFFF'}}, fill:{fgColor:{rgb:'0F3D5C'}}, alignment:{horizontal:'center',vertical:'center',wrapText:true}, border:bd() };
+  const cl = { alignment:{horizontal:'center',vertical:'center'}, border:bd() };
+  const cr = { alignment:{horizontal:'right',vertical:'center'}, border:bd() };
+  function bd(){ const s={style:'thin',color:{rgb:'CBD5E1'}}; return {top:s,bottom:s,left:s,right:s}; }
+  const cell = (v, s) => ({ v, t: typeof v==='number'?'n':'s', s });
+  const wb = XLSX.utils.book_new(); wb.Workbook = { Views:[{ RTL:true }] };
+  const used = new Set();
+  // ورقة إجماليات العمال (للرواتب)
+  const H1 = ['م','المشروع','المنشأة','رقم العامل','اسم العامل','المهنة','حضور','غياب','إجازة','مرضي','راحة','منها متأخر','لم يسجل','ملاحظات'];
+  const A1 = [[cell(`إجماليات حضور العمال — شهر ${m} — ${companyName}`,{font:{bold:true,sz:14}})], H1.map(h=>cell(h,hd))];
+  let n=0;
+  results.forEach(r => r.rows.forEach(w => A1.push([n+1,pName(r.f.projectId),r.f.name,w.no,w.name,w.job,w.tot.P+w.tot.T,w.tot.A,w.tot.L,w.tot.S,w.tot.R,w.tot.T,w.tot.N,w.notes.join(' | ')].map((v,i)=>cell(v===0?0:v, [1,2,4,5,13].includes(i)?cr:cl))) && n++));
+  const ws1 = XLSX.utils.aoa_to_sheet(A1);
+  ws1['!merges'] = [{s:{r:0,c:0},e:{r:0,c:H1.length-1}}];
+  ws1['!cols'] = [5,18,18,12,26,14,7,7,7,7,7,9,8,40].map(w=>({wch:w}));
+  ws1['!autofilter'] = { ref: XLSX.utils.encode_range({s:{r:1,c:0},e:{r:A1.length-1,c:H1.length-1}}) };
+  XLSX.utils.book_append_sheet(wb, ws1, safeSheet('إجماليات العمال', used));
+  // ورقة لكل منشأة
+  results.forEach(r => {
+    const dayH = Array.from({length:nd},(_,i)=>String(i+1));
+    const H = ['م','رقم العامل','اسم العامل',...dayH,'حضور','غياب','إجازة','مرضي','راحة','متأخر'];
+    const A = [[cell(`${fFull(r.f.id)} — شهر ${m}`,{font:{bold:true,sz:13}})], H.map(h=>cell(h,hd))];
+    r.rows.forEach((w,i) => A.push([
+      cell(i+1,cl), cell(w.no,cl), cell(w.name,cr),
+      ...w.cells.map(s => cell(s?ST[s].l:'', s?{...cl,font:{bold:true,color:{rgb:'FFFFFF'}},fill:{fgColor:{rgb:ST[s].c.slice(1).toUpperCase()}}}:cl)),
+      ...[w.tot.P+w.tot.T,w.tot.A,w.tot.L,w.tot.S,w.tot.R,w.tot.T].map(v=>cell(v,{...cl,font:{bold:true}}))
+    ]));
+    A.push([]); A.push([cell('ح حاضر · ت متأخر · غ غائب · إ إجازة · م مرضي · ر راحة',{})]);
+    const ws = XLSX.utils.aoa_to_sheet(A);
+    ws['!merges'] = [{s:{r:0,c:0},e:{r:0,c:H.length-1}}];
+    ws['!cols'] = [4,11,24,...dayH.map(()=>3.6),6,6,6,6,6,6].map(w=>({wch:w}));
+    XLSX.utils.book_append_sheet(wb, ws, safeSheet(r.f.name, used));
+  });
+  XLSX.writeFile(wb, `تحضير العمال ${m}.xlsx`);
+}
+function printReport(){
+  const { m, nd, y, mo, results } = report;
+  const dow = d => new Date(y, mo-1, d).getDay();
+  $('#printArea').innerHTML = results.filter(r=>r.rows.length).map(r => `<div class="pp">
+    <h1>${esc(companyName)}</h1>
+    <div class="ph"><b>كشف حضور العمال — ${esc(fFull(r.f.id))}</b><b>شهر ${m}</b></div>
+    <table><tr><th>م</th><th>الاسم</th><th>الرقم</th>${Array.from({length:nd},(_,i)=>`<th style="${dow(i+1)===5?'background:#e2e8f0':''}">${i+1}</th>`).join('')}<th>حضور</th><th>غياب</th><th>إجازة</th><th>مرضي</th><th>راحة</th></tr>
+    ${r.rows.map((w,i)=>`<tr><td>${i+1}</td><td style="text-align:right;white-space:nowrap">${esc(w.name)}</td><td>${esc(w.no)}</td>${w.cells.map(s=>s?`<td class="s" style="background:${ST[s].c}33">${ST[s].l}</td>`:'<td></td>').join('')}<td><b>${w.tot.P+w.tot.T}</b></td><td>${w.tot.A||''}</td><td>${w.tot.L||''}</td><td>${w.tot.S||''}</td><td>${w.tot.R||''}</td></tr>`).join('')}
+    </table>
+    <div style="font-size:9px;margin-top:4px">ح حاضر · ت متأخر · غ غائب · إ إجازة · م مرضي · ر راحة</div>
+    <div class="sig"><span>المشرف: ....................</span><span>مدير المشروع: ....................</span><span>الختم</span></div>
+  </div>`).join('');
+  setTimeout(()=>window.print(), 100);
+}
+
+/* ============ العمال (المدير) ============ */
+const wf = { p:'', f:'', q:'', inactive:false };
+function viewWorkers(){
+  view.innerHTML = `
+    <div class="card toolbar">
+      <label>المشروع<select id="wP"><option value="">الكل</option>${projects.map(p=>`<option value="${p.id}" ${wf.p===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select></label>
+      <label>المنشأة<select id="wF"></select></label>
+      <label>بحث<input id="wQ" placeholder="اسم أو رقم" value="${esc(wf.q)}"></label>
+      <label class="inl"><input type="checkbox" id="wI" ${wf.inactive?'checked':''}> إظهار الموقوفين</label>
+    </div>
+    <div class="row" style="margin-bottom:12px"><button class="btn primary" id="wAdd">+ إضافة عامل</button><button class="btn navy" id="wImp">📥 استيراد من Excel</button><span class="sp"></span><span class="muted" id="wCount"></span></div>
+    <div class="card tw" id="wList"></div>`;
+  const fillF = () => { $('#wF').innerHTML = `<option value="">الكل</option>` + facilities.filter(f=>!wf.p||f.projectId===wf.p).map(f=>`<option value="${f.id}" ${wf.f===f.id?'selected':''}>${esc(f.name)}</option>`).join(''); };
+  fillF();
+  $('#wP').onchange = e => { wf.p=e.target.value; wf.f=''; fillF(); list(); };
+  $('#wF').onchange = e => { wf.f=e.target.value; list(); };
+  $('#wQ').oninput = e => { wf.q=e.target.value; list(); };
+  $('#wI').onchange = e => { wf.inactive=e.target.checked; list(); };
+  $('#wAdd').onclick = () => workerForm();
+  $('#wImp').onclick = importWorkers;
+  $('#wList').onclick = e => { const id=e.target.closest('[data-w]')?.dataset.w; if (id) workerForm(workers.find(w=>w.id===id)); };
+  function list(){
+    const q = wf.q.trim().toLowerCase();
+    const ws = workers.filter(w => (wf.inactive || w.active!==false) && (!wf.f || w.facilityId===wf.f) && (!wf.p || fObj(w.facilityId)?.projectId===wf.p) && (!q || (w.name||'').toLowerCase().includes(q) || String(w.no||'').includes(q)));
+    $('#wCount').textContent = `${ws.length} عامل`;
+    $('#wList').innerHTML = !ws.length ? '<div class="empty">مفيش عمال</div>' :
+      `<table><tr><th>م</th><th>الاسم</th><th>الرقم</th><th>المهنة</th><th>المنشأة</th><th></th></tr>${ws.map((w,i)=>`<tr class="${w.active===false?'inactive':''}"><td>${i+1}</td><td class="l">${esc(w.name)}${w.active===false?' (موقوف)':''}</td><td>${esc(w.no)}</td><td>${esc(w.job)}</td><td class="l">${esc(fFull(w.facilityId))}</td><td><button class="btn sm" data-w="${w.id}">تعديل</button></td></tr>`).join('')}</table>`;
+  }
+  list();
+}
+function facOptions(sel){ return facilities.map(f=>`<option value="${f.id}" ${sel===f.id?'selected':''}>${esc(fFull(f.id))}</option>`).join(''); }
+function workerForm(w){
+  if (!facilities.length) return toast('ضيف منشأة الأول');
+  modal(w ? 'تعديل عامل' : 'إضافة عامل', `
+    <label>اسم العامل *<input id="fwN" required value="${esc(w?.name)}"></label>
+    <label>رقم العامل / الإقامة<input id="fwNo" value="${esc(w?.no)}" dir="ltr"></label>
+    <label>المهنة<input id="fwJ" value="${esc(w?.job)}" placeholder="عامل نظافة، فني تكييف..."></label>
+    <label>المنشأة *<select id="fwF" required>${facOptions(w?.facilityId || wf.f || '')}</select></label>
+    <label class="inl"><input type="checkbox" id="fwA" ${w?.active===false?'':'checked'}> على رأس العمل (لو شلت العلامة مش هيظهر في التحضير)</label>`,
+    async () => {
+      const data = { name:$('#fwN').value.trim(), no:$('#fwNo').value.trim(), job:$('#fwJ').value.trim(), facilityId:$('#fwF').value, active:$('#fwA').checked };
+      if (!data.name) return toast('اكتب الاسم'), false;
+      try {
+        if (w) { await updateDoc(doc(db,'att_workers',w.id), data); Object.assign(w, data); }
+        else { const r = await addDoc(C('att_workers'), data); workers.push({ id:r.id, ...data }); workers.sort((a,b)=>ar(a.name,b.name)); }
+        toast('تم الحفظ ✓'); viewWorkers();
+      } catch(e){ toast(errMsg(e)); return false; }
+    }, { extra: w ? `<button type="button" class="btn danger" id="fwDel">حذف</button>` : '' });
+  if (w) $('#fwDel').onclick = async () => {
+    if (!confirm(`حذف ${w.name}؟\nالأفضل توقفه بدل الحذف، عشان تاريخ حضوره يفضل باسمه. (الحضور القديم مش هيتمسح في الحالتين)`)) return;
+    try { await deleteDoc(doc(db,'att_workers',w.id)); workers = workers.filter(x=>x.id!==w.id); $('#dlg').close(); toast('تم الحذف'); viewWorkers(); } catch(e){ toast(errMsg(e)); }
+  };
+}
+function importWorkers(){
+  if (!facilities.length) return toast('ضيف منشأة الأول');
+  let rows = [];
+  modal('استيراد عمال من Excel', `
+    <p class="muted" style="margin:0">ملف Excel الصف الأول فيه العناوين: <b>الاسم</b> و<b>الرقم</b> و<b>المهنة</b> (المهنة والرقم اختياري). العامل اللي رقمه موجود قبل كده في نفس المنشأة مش هيتكرر.</p>
+    <label>المنشأة اللي هيتضافوا ليها<select id="imF">${facOptions(wf.f)}</select></label>
+    <label>الصق الأسماء هنا <span style="font-weight:400">(حدد عمود الاسم والمهنة في Excel، اعمل نسخ، والصقهم هنا)</span>
+      <textarea id="imPaste" rows="6" style="border:1px solid #cbd5e1;border-radius:10px;padding:8px;font-family:inherit;font-size:14px" placeholder="أحمد علي	عامل نظافة&#10;محمد حسن	فني"></textarea></label>
+    <label>أو اختار ملف Excel<input type="file" id="imFile" accept=".xlsx,.xls,.xlsm,.csv"></label>
+    <div id="imPrev" class="muted"></div>`, async () => {
+      if (!rows.length) return toast('اختار ملف فيه عمال'), false;
+      const fid = $('#imF').value;
+      const exist = new Set(workers.filter(w=>w.facilityId===fid).map(w=>String(w.no||'').trim()).filter(Boolean));
+      const add = rows.filter(r => !r.no || !exist.has(r.no));
+      try {
+        for (let i=0; i<add.length; i+=400) {
+          const b = writeBatch(db);
+          add.slice(i,i+400).forEach(r => { const ref = doc(C('att_workers')); const data={ ...r, facilityId:fid, active:true }; b.set(ref, data); workers.push({ id:ref.id, ...data }); });
+          await b.commit();
+        }
+        workers.sort((a,b)=>ar(a.name,b.name));
+        toast(`تم استيراد ${add.length} عامل ✓${rows.length-add.length?` (اتجاهل ${rows.length-add.length} مكرر)`:''}`, 4000);
+        wf.f = fid; viewWorkers();
+      } catch(e){ toast(errMsg(e)); return false; }
+    }, { saveText:'استيراد' });
+  $('#imPaste').oninput = e => {
+    rows = e.target.value.split(/\r?\n/).map(l => l.split('\t').map(x=>x.trim())).filter(c => c[0] && !/^(الاسم|اسم|م)$/.test(c[0]) && !/^\d+$/.test(c[0]))
+      .map(c => ({ name:c[0], no:'', job:c[1]||'' }));
+    $('#imPrev').innerHTML = rows.length ? `لقيت <b>${rows.length}</b> عامل. أول واحد: ${esc(rows[0].name)}${rows[0].job?' — '+esc(rows[0].job):''}` : '';
+  };
+  $('#imFile').onchange = async e => {
+    const file = e.target.files[0]; if (!file) return;
+    if (typeof XLSX === 'undefined') return toast('مكتبة Excel لسه بتحمّل، جرب كمان ثانية');
+    $('#imPrev').textContent = 'جاري قراية الملف…';
+    let wb;
+    try { wb = XLSX.read(await file.arrayBuffer(), { type:'array' }); }
+    catch(err) { rows = []; $('#imPrev').innerHTML = '<span style="color:var(--red)">مش قادر أفتح الملف. اقفله من Excel الأول (لو مفتوح) واحفظه، وبعدين اختاره تاني.</span>'; e.target.value=''; return; }
+    const aoa = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header:1, defval:'' });
+    let hi = aoa.findIndex(r => r.some(c => /اسم|name/i.test(String(c))));
+    let ci = { n:0, no:1, j:2 };
+    if (hi >= 0) {
+      const h = aoa[hi].map(c=>String(c));
+      const f = re => h.findIndex(c=>re.test(c));
+      ci = { n:f(/اسم|name/i), no:f(/رقم|هوية|إقامة|اقامة|no|id/i), j:f(/مهن|وظيف|job/i) };
+    }
+    rows = aoa.slice(hi+1).map(r => ({ name:String(r[ci.n]??'').trim(), no:ci.no>=0?String(r[ci.no]??'').trim():'', job:ci.j>=0?String(r[ci.j]??'').trim():'' })).filter(r=>r.name && !/^\d+$/.test(r.name));
+    $('#imPrev').innerHTML = rows.length ? `لقيت <b>${rows.length}</b> عامل. أول واحد: ${esc(rows[0].name)}` : 'مالقيتش أسماء في الملف';
+  };
+}
+
+/* ============ المشاريع والمنشآت ============ */
+function viewPlaces(){
+  view.innerHTML = `<div class="row" style="margin-bottom:12px"><h2 style="margin:0">المشاريع والمنشآت</h2><span class="sp"></span><button class="btn primary" id="pAdd">+ مشروع جديد</button></div>
+  ${!projects.length ? '<div class="card empty">ضيف أول مشروع (مثلاً: مشروع الأحساء)، وبعدين ضيف المنشآت اللي فيه.</div>' : projects.map(p => {
+    const fs = facilities.filter(f=>f.projectId===p.id);
+    return `<div class="card"><div class="row"><h3 style="margin:0">📁 ${esc(p.name)}</h3><span class="sp"></span>
+      <button class="btn sm" data-ep="${p.id}">تعديل</button><button class="btn sm danger" data-dp="${p.id}">حذف</button></div>
+      ${fs.map(f=>`<div class="fitem">🏢 <b>${esc(f.name)}</b><span class="muted">${workers.filter(w=>w.facilityId===f.id&&w.active!==false).length} عامل</span><span class="sp"></span><button class="btn sm" data-ef="${f.id}">تعديل</button><button class="btn sm danger" data-df="${f.id}">حذف</button></div>`).join('')}
+      <div class="fitem"><button class="btn sm navy" data-af="${p.id}">+ إضافة منشأة</button></div></div>`;
+  }).join('')}`;
+  $('#pAdd').onclick = () => nameForm('مشروع جديد', '', async name => { const r=await addDoc(C('att_projects'),{name}); projects.push({id:r.id,name}); projects.sort((a,b)=>ar(a.name,b.name)); });
+  view.onclick = async e => {
+    const t = e.target.dataset; if (!t) return;
+    try {
+      if (t.ep) { const p=projects.find(x=>x.id===t.ep); nameForm('تعديل المشروع', p.name, async name => { await updateDoc(doc(db,'att_projects',p.id),{name}); p.name=name; }); }
+      if (t.dp) { if (facilities.some(f=>f.projectId===t.dp)) return toast('احذف المنشآت اللي في المشروع الأول'); if (!confirm('حذف المشروع؟')) return; await deleteDoc(doc(db,'att_projects',t.dp)); projects=projects.filter(x=>x.id!==t.dp); viewPlaces(); }
+      if (t.af) nameForm('منشأة جديدة في '+pName(t.af), '', async name => { const r=await addDoc(C('att_facilities'),{name,projectId:t.af}); facilities.push({id:r.id,name,projectId:t.af}); facilities.sort((a,b)=>ar(pName(a.projectId),pName(b.projectId))||ar(a.name,b.name)); });
+      if (t.ef) { const f=fObj(t.ef); nameForm('تعديل المنشأة', f.name, async name => { await updateDoc(doc(db,'att_facilities',f.id),{name}); f.name=name; }); }
+      if (t.df) { if (workers.some(w=>w.facilityId===t.df)) return toast('المنشأة فيها عمال (حتى الموقوفين). انقلهم أو احذفهم الأول'); if (!confirm('حذف المنشأة؟')) return; await deleteDoc(doc(db,'att_facilities',t.df)); facilities=facilities.filter(x=>x.id!==t.df); viewPlaces(); }
+    } catch(err){ toast(errMsg(err)); }
+  };
+  cleanup = () => { view.onclick = null; };
+}
+function nameForm(title, val, save){
+  modal(title, `<label>الاسم<input id="nfN" required value="${esc(val)}"></label>`, async () => {
+    const name = $('#nfN').value.trim(); if (!name) return false;
+    try { await save(name); toast('تم الحفظ ✓'); viewPlaces(); } catch(e){ toast(errMsg(e)); return false; }
+  });
+  setTimeout(()=>$('#nfN').focus(), 50);
+}
+
+/* ============ المشرفين ============ */
+async function viewUsers(){
+  view.innerHTML = '<div class="loading">جاري التحميل…</div>';
+  let users;
+  try { users = docs(await getDocs(C('att_users'))).sort((a,b)=>ar(a.name,b.name)); } catch(e){ view.innerHTML=''; return toast(errMsg(e)); }
+  if (current !== 'users') return;
+  view.innerHTML = `<div class="row" style="margin-bottom:12px"><h2 style="margin:0">المشرفين والمستخدمين</h2><span class="sp"></span><button class="btn primary" id="uAdd">+ مستخدم جديد</button></div>
+    <div class="card tw"><table><tr><th>الاسم</th><th>اسم المستخدم</th><th>الصلاحية</th><th>المنشآت</th><th></th></tr>
+    ${users.map(u=>`<tr><td class="l">${esc(u.name)}</td><td dir="ltr">${esc(u.username)}</td><td>${u.role==='admin'?'مدير (كل حاجة)':'مشرف'}</td><td class="l" style="white-space:normal">${u.role==='admin'?'الكل':(u.facilityIds||[]).map(id=>esc(fName(id))).join('، ')||'<span style="color:var(--red)">مفيش</span>'}</td><td><button class="btn sm" data-u="${u.id}">تعديل</button></td></tr>`).join('')}</table></div>
+    <p class="muted">لو مشرف نسي كلمة السر: احذفه واعمله حساب جديد باسم مستخدم مختلف (مثلاً ahmed2). المشرف مش بيقدر يغيّر كلمة السر، المدير بس هو اللي يقدر يغيّر كلمة السر بتاعته من زرار 🔑 فوق.</p>`;
+  $('#uAdd').onclick = () => userForm();
+  view.querySelectorAll('[data-u]').forEach(b => b.onclick = () => userForm(users.find(u=>u.id===b.dataset.u)));
+}
+function userForm(u){
+  const sel = new Set(u?.facilityIds || []);
+  modal(u ? 'تعديل مستخدم' : 'مستخدم جديد', `
+    <label>الاسم *<input id="ufN" required value="${esc(u?.name)}"></label>
+    ${u ? `<div class="muted">اسم المستخدم: <b dir="ltr">${esc(u.username)}</b></div>` : `
+    <label>اسم المستخدم * (حروف إنجليزي وأرقام)<input id="ufU" required dir="ltr" pattern="[A-Za-z0-9._]{3,}"></label>
+    <label>كلمة السر * (6 حروف على الأقل)<input id="ufP" required minlength="6" dir="ltr"></label>`}
+    <label>الصلاحية<select id="ufR" ${u?.id===me.uid?'disabled':''}><option value="supervisor">مشرف (منشآته بس)</option><option value="admin" ${u?.role==='admin'?'selected':''}>مدير (كل حاجة)</option></select></label>
+    <div id="ufFs"><div class="muted" style="margin-bottom:4px">المنشآت اللي يحضّرها:</div><div class="checks">${facilities.map(f=>`<label><input type="checkbox" value="${f.id}" ${sel.has(f.id)?'checked':''}> ${esc(fFull(f.id))}</label>`).join('') || 'مفيش منشآت'}</div></div>`,
+    async () => {
+      const name = $('#ufN').value.trim(), role = u?.id===me.uid ? 'admin' : $('#ufR').value;
+      const facilityIds = role==='admin' ? [] : [...document.querySelectorAll('#ufFs input:checked')].map(i=>i.value);
+      if (!name) return false;
+      if (role==='supervisor' && !facilityIds.length) return toast('اختار منشأة واحدة على الأقل'), false;
+      try {
+        if (u) await updateDoc(doc(db,'att_users',u.id), { name, role, facilityIds });
+        else {
+          const username = $('#ufU').value.trim().toLowerCase();
+          const sec = initializeApp(firebaseConfig, 'sec'+Date.now());
+          const sa = getAuth(sec);
+          const cred = await createUserWithEmailAndPassword(sa, userEmail(username), $('#ufP').value);
+          await signOut(sa);
+          await setDoc(doc(db,'att_users',cred.user.uid), { name, username, role, facilityIds });
+          modal('تم إنشاء الحساب ✓', `<p>ابعت البيانات دي للمشرف:</p><div class="card" style="margin:0">رابط البرنامج: <b dir="ltr">${esc(location.href.split('#')[0])}</b><br>اسم المستخدم: <b dir="ltr">${esc(username)}</b><br>كلمة السر: <b dir="ltr">${esc($('#ufP').value)}</b></div>`);
+        }
+        if (u?.id===me.uid) me.name = name;
+        toast('تم الحفظ ✓'); viewUsers();
+        if (!u) return false;
+      } catch(e){ toast(errMsg(e), 4000); return false; }
+    }, { extra: u && u.id!==me.uid ? `<button type="button" class="btn danger" id="ufDel">حذف الصلاحية</button>` : '' });
+  const tog = () => $('#ufFs').classList.toggle('hidden', $('#ufR').value==='admin');
+  $('#ufR').onchange = tog; tog();
+  if (u && u.id!==me.uid) $('#ufDel').onclick = async () => {
+    if (!confirm(`حذف ${u.name}؟ مش هيقدر يدخل البرنامج تاني. (التحضير اللي سجّله هيفضل موجود)`)) return;
+    try { await deleteDoc(doc(db,'att_users',u.id)); $('#dlg').close(); toast('تم الحذف'); viewUsers(); } catch(e){ toast(errMsg(e)); }
+  };
+}
+
+/* ============ PWA ============ */
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
